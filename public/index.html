@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineVault — منصة الأفلام والمسلسلات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7"></script>
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>CineVault</span>
+      </div>
+
+      <div class="stats-pills" id="statsPills">
+        <div class="stat-pill">
+          <span class="stat-label">الكل</span>
+          <strong id="statTotal">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">أفلام</span>
+          <strong id="statMovies">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">مسلسلات</span>
+          <strong id="statSeries">0</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="container search-bar-wrap">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="searchInput" placeholder="ابحث عن فيلم، مسلسل، سنة الإصدار..." autocomplete="off" />
+        <button id="clearSearchBtn" class="clear-btn hidden" aria-label="مسح">×</button>
+      </div>
+    </div>
+
+    <div class="container sections-strip" id="sectionsStrip"></div>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="container main-content">
+    <div class="section-header">
+      <h2 id="activeSectionTitle">الكل</h2>
+      <span class="result-badge" id="resultCountBadge">0 عمل</span>
+    </div>
+
+    <div id="mediaGrid" class="media-grid"></div>
+
+    <div id="emptyState" class="empty-state hidden">
+      <p>لا توجد أعمال مطابقة لبحثك حالياً.</p>
+    </div>
+
+    <div class="load-more-wrap">
+      <button id="loadMoreBtn" class="btn-primary hidden">عرض المزيد</button>
+    </div>
+  </main>
+
+  <!-- Details & Player Modal -->
+  <div id="detailsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card">
+      <button class="modal-close" id="closeModalBtn" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

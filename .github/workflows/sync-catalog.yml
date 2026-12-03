@@ -8,15 +8,15 @@ on:
       max_movies:
         description: "Max new movies per run"
         required: false
-        default: "70"
+        default: "150"
       max_series:
         description: "Max new series per run"
         required: false
-        default: "70"
+        default: "150"
       max_pages:
         description: "Max pages per source"
         required: false
-        default: "5"
+        default: "10"
       sync_offset:
         description: "Item offset for progressive harvesting"
         required: false
@@ -24,11 +24,21 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-sync"
+  cancel-in-progress: false
 
 jobs:
-  sync:
+  sync-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout repository
@@ -49,9 +59,9 @@ jobs:
 
       - name: Run Unified Catalog Scraper
         env:
-          MAX_MOVIES: ${{ github.event.inputs.max_movies || '70' }}
-          MAX_SERIES: ${{ github.event.inputs.max_series || '70' }}
-          MAX_PAGES: ${{ github.event.inputs.max_pages || '5' }}
+          MAX_MOVIES: ${{ github.event.inputs.max_movies || '150' }}
+          MAX_SERIES: ${{ github.event.inputs.max_series || '150' }}
+          MAX_PAGES: ${{ github.event.inputs.max_pages || '10' }}
           SYNC_OFFSET: ${{ github.event.inputs.sync_offset || '0' }}
         run: python scraper/sync.py
 
@@ -66,3 +76,15 @@ jobs:
             git commit -m "chore: update media catalog $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push
           fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "public"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,30 @@
+{
+  "id": "tv_demo0002",
+  "title": "عينة مسلسل جاهز للتشغيل",
+  "poster": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80",
+  "year": "2026",
+  "type": "series",
+  "category": "مسلسلات",
+  "story": "هذه بطاقة مسلسل تجريبية أولية. شغّل GitHub Actions (Sync Media Catalog) لتعبئة المواسم والحلقات بالكامل.",
+  "seasons": [
+    {
+      "name": "الموسم 1",
+      "episodes": [
+        {
+          "id": "ep_demo01",
+          "number": 1,
+          "title": "الحلقة 1",
+          "streams": [
+            {
+              "label": "سيرفر 1 - FHD",
+              "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+              "type": "mp4",
+              "headers": {}
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "streams": []
+}

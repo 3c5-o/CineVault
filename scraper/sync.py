@@ -5,7 +5,7 @@ import time
 import hashlib
 import base64
 from datetime import datetime, timezone
-from urllib.parse import urljoin, quote
+from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
@@ -35,7 +35,6 @@ session = requests.Session()
 def clean_text(text: str) -> str:
     if not text:
         return ""
-    # Strip any upstream domain names or promotional prefixes
     text = re.sub(r"https?://[^\s]+", "", text)
     text = re.sub(r"(?i)(wecima|cima|shoffree|شوف\s*فري|وي\s*سيما|ماي\s*سيما|فاصل|ايجي\s*بست)", "", text)
     text = re.sub(r"^(مشاهدة وتحميل فيلم|مشاهدة وتحميل مسلسل|فيلم|مسلسل)\s+", "", text).strip()
@@ -72,7 +71,7 @@ def resolve_stream_a(real_id: str) -> list:
             "headers": {"User-Agent": ua}
         })
     dl_list = data.get("download_links_list") or []
-    for idx, entry in enumerate(dl_list):
+    for entry in dl_list:
         if not isinstance(entry, dict):
             continue
         u = str(entry.get("url") or entry.get("link") or "").strip()
@@ -100,7 +99,7 @@ def harvest_upstream_a(catalog: dict, sections_map: dict):
                 cat_lookup[slug] = name
                 sections_map.setdefault(name, {"id": make_clean_id("sec", name), "title": name, "count": 0})
 
-    for media_kind, kind_label in [("movies", "movie"), ("series", "series")]:
+    for media_kind, _ in [("movies", "movie"), ("series", "series")]:
         for page in range(1, MAX_PAGES + 1):
             payload = api_a_get({
                 "action": "posts",
@@ -139,7 +138,6 @@ def harvest_upstream_a(catalog: dict, sections_map: dict):
                 year = str(p.get("release-year") or meta.get("year") or "").strip()
                 story = clean_text(str(p.get("story") or meta.get("story") or ""))
 
-                # Determine clean category
                 cat_name = "أنمي وكرتون" if any(k in title for k in ["انمي", "أنمي", "كرتون"]) else ("مسلسلات" if is_series else "أفلام")
                 post_cats = p.get("categories") or []
                 if isinstance(post_cats, list) and post_cats:
@@ -203,7 +201,6 @@ def harvest_upstream_a(catalog: dict, sections_map: dict):
                     rid = str(p.get("realid") or p.get("id") or "")
                     streams_data = resolve_stream_a(rid) if rid else []
 
-                # Skip items with zero playable streams
                 has_playable = bool(streams_data) or any(
                     bool(ep.get("streams")) for sn in seasons_data for ep in sn.get("episodes", [])
                 )
@@ -233,7 +230,6 @@ def harvest_upstream_a(catalog: dict, sections_map: dict):
 
 
 def harvest_upstream_b(catalog: dict):
-    # Secondary backup source for extra movies not already in catalog
     for page in range(1, min(MAX_PAGES, 3) + 1):
         url = f"{_UPSTREAM_B}/movies" if page == 1 else f"{_UPSTREAM_B}/movies/page/{page}"
         try:
@@ -244,7 +240,7 @@ def harvest_upstream_b(catalog: dict):
             break
 
         soup = BeautifulSoup(r.text, "html.parser")
-        for a in soup.select(f'a[href*="/movie/"]'):
+        for a in soup.select('a[href*="/movie/"]'):
             href = (a.get("href") or "").strip()
             if not href.startswith("http"):
                 href = urljoin(_UPSTREAM_B, href)
@@ -264,7 +260,6 @@ def harvest_upstream_b(catalog: dict):
             if img:
                 poster = (img.get("data-src") or img.get("src") or "").strip()
 
-            # Fetch item page & resolve direct stream
             try:
                 ir = session.get(href, headers={"User-Agent": _WEB_UA, "Referer": _UPSTREAM_B}, timeout=20)
                 m_path = re.search(r"/streem/watch/(movie/\d+)", ir.text) or re.search(r"/download/(movie/\d+)", ir.text)
@@ -301,7 +296,7 @@ def harvest_upstream_b(catalog: dict):
                 if not streams:
                     continue
 
-                story_m = re.search(r'<meta[^>]+(?:property|name)=["']og:description["'][^>]+content=["']([^"']+)["']', ir.text, re.I)
+                story_m = re.search(r'<meta[^>]+(?:property|name)=["\']og:description["\'][^>]+content=["\']([^"\']+)["\']', ir.text, re.I)
                 story = clean_text(story_m.group(1)) if story_m else "لا يوجد وصف متاح لهذا العمل."
 
                 item_summary = {
@@ -330,7 +325,6 @@ def main():
     movies_count = sum(1 for x in items_list if x["type"] == "movie")
     series_count = sum(1 for x in items_list if x["type"] == "series")
 
-    # Build accurate category counts from actual stored catalog
     cat_counts = {}
     for x in items_list:
         c = x.get("category") or ("مسلسلات" if x["type"] == "series" else "أفلام")

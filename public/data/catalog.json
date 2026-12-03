@@ -1,0 +1,18 @@
+[
+  {
+    "id": "mv_demo0001",
+    "title": "عينة فيلم جاهز للتشغيل",
+    "poster": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80",
+    "year": "2026",
+    "type": "movie",
+    "category": "أفلام"
+  },
+  {
+    "id": "tv_demo0002",
+    "title": "عينة مسلسل جاهز للتشغيل",
+    "poster": "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80",
+    "year": "2026",
+    "type": "series",
+    "category": "مسلسلات"
+  }
+]

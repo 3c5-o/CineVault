@@ -1,0 +1,13 @@
+{
+  "updatedAt": "2026-12-03T00:00:00Z",
+  "stats": {
+    "total": 2,
+    "movies": 1,
+    "series": 1
+  },
+  "sections": [
+    { "id": "all", "title": "الكل", "count": 2, "filterType": "all", "category": "" },
+    { "id": "movies", "title": "الأفلام", "count": 1, "filterType": "movie", "category": "" },
+    { "id": "series", "title": "المسلسلات", "count": 1, "filterType": "series", "category": "" }
+  ]
+}
